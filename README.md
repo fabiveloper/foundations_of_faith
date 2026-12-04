@@ -57,6 +57,10 @@ Optionale Felder pro Thema: `frage: "…"` (Leitfrage, ohne Anführungszeichen) 
 
 **Wichtig:** Der Text steht zwischen zwei Backticks `` ` ``. Im Text selbst also keinen Backtick verwenden. Titel und Frage stehen in geraden Anführungszeichen `"…"`; darin deutsche „…“ verwenden, keine geraden.
 
+## Themen gruppieren
+
+In der `themen`-Liste eines Kapitels startet eine Zeile wie `"# Gleichnisse",` eine Gruppe. Alle Themen darunter erscheinen auf der Kapitelseite und im Inhaltsmenü unter dieser Überschrift (Beispiel: Kapitel `jesus`). Wird eine Gruppe groß, kann sie später ein eigenes Kapitel werden.
+
 ## Neues Kapitel
 
 In `inhalte/inhalt.js` einen `Inhalt.kapitel({ … })`-Block kopieren, neue `id` vergeben (nur Kleinbuchstaben und Bindestriche), Ordner `inhalte/<id>/` anlegen. `kurz` ist die Beschriftung im Register rechts, `farbe` der kleine Farbakzent.

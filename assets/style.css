@@ -334,9 +334,76 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .blase .wechsler button { height: 28px; padding: 0 0.6rem; font-size: 12px; }
 
 /* =========================================================
+   Aufbau: Karten, Kurzantwort, aufklappbare Antworten
+   ========================================================= */
+/* Start page: one section per chapter, same card layout everywhere */
+.bereich-kopf { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; }
+.bereich-kopf h2 { margin: 0.75rem 0 0; font-family: var(--serif); font-weight: 500; font-size: 2.25rem; line-height: 1.15; color: var(--blau); }
+.alle { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 15px; font-weight: 500; color: var(--blau); }
+.alle svg { width: 16px; height: 16px; transition: transform var(--dauer) var(--kurve); }
+.alle:hover svg { transform: translateX(4px); }
+.karten { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-top: 2rem; }
+.artikel .karten { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 1023px) { .karten { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 767px) { .karten, .artikel .karten { grid-template-columns: 1fr; gap: 0.75rem; margin-top: 1.25rem; } }
+.karte {
+  position: relative; display: flex; flex-direction: column; gap: 0.5rem;
+  padding: 1.25rem 1.35rem 1.2rem 1.6rem; border-radius: 8px;
+  background: var(--hintergrund); border: 1px solid var(--rand);
+  transition: border-color var(--dauer), transform var(--dauer) var(--kurve);
+}
+.karte::before { content: ""; position: absolute; left: 0; top: 1.25rem; bottom: 1.25rem; width: 3px; border-radius: 0 3px 3px 0; background: var(--kapitel, var(--blau)); }
+.karte:hover { border-color: var(--blau); transform: translateY(-2px); }
+.karte-titel { font-family: var(--serif); font-size: 1.45rem; line-height: 1.2; color: var(--blau); }
+.karte-text {
+  font-family: var(--serif); font-style: italic; font-size: 1.05rem; line-height: 1.45; color: var(--gedaempft);
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.karte .mehr { margin-top: auto; padding-top: 0.25rem; }
+.karte:hover .mehr svg { transform: translateX(4px); }
+.gruppe-titel { margin: 3rem 0 0; font-family: var(--sans); font-size: 14px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--orange-text); }
+.artikel h1 + .gruppe-titel, .einleitung + .gruppe-titel { margin-top: 2.5rem; }
+.menue .untergruppe { margin: 0.75rem 0 0.25rem; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gedaempft); }
+
+/* Topic page: short answer first */
+.kurz-gesagt { margin-top: 2.5rem; padding: 1.5rem 1.75rem; border-radius: 8px; background: var(--flaeche); }
+.kurz-gesagt ol { list-style: none; margin: 1rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+.kurz-gesagt button { display: grid; grid-template-columns: 2rem 1fr; gap: 0.5rem; width: 100%; padding: 0.65rem 0.5rem; margin: 0 -0.5rem; border-radius: 6px; text-align: left; transition: background var(--dauer); }
+.kurz-gesagt button:hover { background: color-mix(in srgb, var(--blau) 10%, transparent); }
+.kurz-gesagt .nr, .antwort .nr { font-family: var(--sans); font-size: 14px; font-weight: 600; color: var(--orange-text); padding-top: 0.2rem; }
+.kg-titel { display: block; font-family: var(--sans); font-size: 15px; font-weight: 600; color: var(--blau); }
+.kg-text { margin-top: 0.2rem; font-family: var(--serif); font-size: 1.15rem; line-height: 1.45; color: var(--text); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Answers as accordion */
+.antworten-kopf { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 3.5rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--rand); }
+.antworten-kopf .label { margin: 0; }
+.antwort { border-bottom: 1px solid var(--rand); scroll-margin-top: 80px; }
+.antwort summary { display: grid; grid-template-columns: 2rem 1fr 24px; align-items: center; gap: 0.5rem; padding: 1.25rem 0; cursor: pointer; list-style: none; }
+.antwort summary::-webkit-details-marker { display: none; }
+.antwort summary .nr { padding-top: 0; }
+.antwort summary h2 { margin: 0; font-family: var(--serif); font-weight: 500; font-size: 1.6rem; line-height: 1.2; color: var(--blau); transition: color var(--dauer); }
+.antwort summary:hover h2 { color: var(--orange-text); }
+.antwort .auf { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--rand); position: relative; transition: transform var(--dauer) var(--kurve); }
+.antwort .auf::before, .antwort .auf::after { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 1.5px; background: var(--blau); transform: translate(-50%, -50%); }
+.antwort .auf::after { transform: translate(-50%, -50%) rotate(90deg); transition: opacity var(--dauer); }
+.antwort[open] .auf::after { opacity: 0; }
+.antwort-inhalt { display: flex; flex-direction: column; gap: 1.5rem; padding: 0.25rem 0 2.5rem 2.5rem; }
+@media (max-width: 767px) { .antwort-inhalt { padding-left: 0; } }
+
+/* Calmer hierarchy: only the key statement keeps a box, bible quotes get a line */
+.bibel { padding: 0.25rem 0 0.25rem 1.25rem; border-radius: 0; background: none; border-left: 3px solid color-mix(in srgb, var(--blau) 45%, transparent); }
+.bibel blockquote { font-size: 1.2rem; }
+.bibel.lang:not(.offen) blockquote { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.bibel-mehr { display: none; margin-top: 0.5rem; font-size: 14px; font-weight: 500; color: var(--blau); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: color-mix(in srgb, var(--orange) 60%, transparent); }
+.bibel.lang:not(.offen) .bibel-mehr { display: inline-block; }
+.wechsler button { height: 26px; font-size: 12px; }
+.kern { border: none; background: var(--flaeche); border-left: 3px solid var(--orange); border-radius: 0 8px 8px 0; }
+.kern p:last-child { font-size: 1.35rem; }
+
+/* =========================================================
    Handy-Ansicht (zusammen mit assets/mobil.js)
    ========================================================= */
-.m-leiste, .m-kapitel, .m-chips { display: none; }
+.m-leiste { display: none; }
 
 @media (max-width: 1023px) {
   /* Bottom tab bar replaces the header buttons */
@@ -359,66 +426,35 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .m-leiste .m-icon { display: contents; }
   .m-leiste .aktiv { color: var(--blau); }
   .fuss { padding-bottom: 2rem; }
-
-  /* Sticky answer chips on topic pages */
-  .m-chips {
-    display: block; position: sticky; top: 56px; z-index: 15;
-    margin: 1.5rem -1.5rem 0; padding: 0.6rem 0;
-    background: color-mix(in srgb, var(--hintergrund) 94%, transparent);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--rand);
-  }
-  .m-chips-spur { display: flex; gap: 0.5rem; overflow-x: auto; padding: 0 1.5rem; scrollbar-width: none; }
-  .m-chips-spur::-webkit-scrollbar { display: none; }
-  .m-chips button {
-    flex: none; display: inline-flex; align-items: center; gap: 0.45rem;
-    height: 36px; padding: 0 0.85rem; border-radius: 999px;
-    border: 1px solid var(--rand); background: var(--hintergrund);
-    font-size: 14px; font-weight: 500; color: var(--text); white-space: nowrap;
-  }
-  .m-chips .m-nr { font-size: 12px; font-weight: 600; color: var(--orange-text); }
-  .m-chips button.aktiv { background: var(--blau); border-color: var(--blau); color: #fff; }
-  .m-chips button.aktiv .m-nr { color: #fff; }
-  .handy .inhalt-kasten .sprungliste { display: none; }
-  .handy .inhalt-kasten { margin-top: 1rem; padding: 1rem; }
-  .abschnitt { scroll-margin-top: 130px; }
+  .antwort { scroll-margin-top: 64px; }
 }
 
 @media (max-width: 767px) {
-  /* Start page: compact cover, then chapter tiles instead of the long overview */
+  /* Start page: compact cover, three cards per chapter */
   .einband { padding: 0.75rem 0.75rem 1.5rem; }
   .einband-innen { padding: 2.25rem 1.25rem; }
   .einband h1 { font-size: 2.6rem; line-height: 1.05; }
   .einband-knoepfe { margin-top: 1.75rem; }
-  .handy main > .seite > .bereich { display: none; }
-  .m-kapitel { display: block; padding: 2rem 1.25rem 2.5rem; }
-  .m-kapitel h2 { margin: 0 0 1rem; font-size: 14px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--orange-text); }
-  .m-kacheln { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
-  .m-kachel {
-    position: relative; overflow: hidden;
-    display: flex; flex-direction: column; justify-content: space-between; gap: 1.25rem;
-    min-height: 96px; padding: 1rem 1rem 0.9rem 1.15rem; border-radius: 8px;
-    background: var(--flaeche); color: var(--text);
-  }
-  .m-kachel::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--kapitel, var(--blau)); }
-  .m-kachel-name { font-family: var(--serif); font-size: 1.35rem; line-height: 1.15; color: var(--blau); }
-  .m-kachel-zahl { font-size: 13px; color: var(--gedaempft); }
-  .m-kachel:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 72px; }
+  .bereich { padding: 2.5rem 0; }
+  .bereich-kopf h2 { font-size: 1.6rem; }
+  .bereich .karten > .karte:nth-child(n+4) { display: none; }
+  .karte-titel { font-size: 1.3rem; }
+  .karte-text { font-size: 1rem; -webkit-line-clamp: 2; }
 
   /* Translation switcher: one line, full width */
   .wechsler { display: flex; flex-wrap: nowrap; width: 100%; }
-  .wechsler button { flex: 1; padding: 0 0.4rem; font-size: 12px; white-space: nowrap; }
+  .wechsler button { flex: 1; padding: 0 0.4rem; white-space: nowrap; }
 
   /* Topic and chapter pages: calmer type, less empty space */
+  .artikel { padding: 2.5rem 0 4rem; }
   .artikel h1 { font-size: 2.1rem; }
-  .artikel h2 { font-size: 1.6rem; line-height: 1.2; }
-  .leitfrage { font-size: 1.3rem; }
-  .artikel .abschnitte > .frage-eintrag {
-    padding: 1rem 1.1rem; border-radius: 8px; background: var(--flaeche); gap: 0.4rem;
-  }
-  .artikel .abschnitte { gap: 3rem; margin-top: 2.5rem; }
-  .artikel .abschnitte:has(> .frage-eintrag) { gap: 0.75rem; margin-top: 2rem; }
-  /* app.js sets inline sizes here, hence !important */
-  .artikel .abschnitte > .frage-eintrag .frage-text { font-size: 1.05rem !important; }
-  .artikel .abschnitte > .frage-eintrag .anriss-titel { font-size: 1.35rem !important; }
+  .leitfrage { font-size: 1.25rem; }
+  .abschnitt h2 { font-size: 1.6rem; line-height: 1.2; }
+  .kurz-gesagt { margin: 2rem -0.5rem 0; padding: 1.25rem 1.1rem; }
+  .kg-text { font-size: 1.05rem; }
+  .antwort summary { padding: 1rem 0; }
+  .antwort summary h2 { font-size: 1.3rem; }
+  .absatz, .geschichte, .bibel blockquote { font-size: 1.15rem; }
+  .kern p:last-child { font-size: 1.2rem; }
+  .blaettern { margin-top: 3rem; }
 }

@@ -9,6 +9,10 @@
     2. Den Dateinamen ("mein-thema") hier unten in die passende "themen"-Liste eintragen.
   Fertig. Seite neu laden.
 
+  Themen gruppieren: eine Zeile "# Überschrift" in die "themen"-Liste schreiben.
+  Alle Themen darunter erscheinen unter dieser Überschrift (siehe Kapitel "jesus").
+  Wird eine Gruppe groß, kann sie später ein eigenes Kapitel werden.
+
   Neues Kapitel: einen Block "Inhalt.kapitel({ ... })" kopieren, eine neue "id" vergeben,
   einen Ordner inhalte/<id>/ anlegen und dort die Themen-Dateien ablegen.
   "kurz" ist die Beschriftung im Register am rechten Rand, "farbe" der kleine Farbakzent.
@@ -41,20 +45,35 @@ Inhalt.kapitel({
   farbe: "#814697",
   kurz: "Jesus",
   titel: "Jesus Christus – Leben auf der Erde",
-  einleitung: ``,
+  einleitung: `Begegnungen und Begebenheiten aus dem Leben Jesu, in der Reihenfolge, in der sie die Evangelien erzählen, und die Gleichnisse, mit denen Jesus seinen Jüngern Nächstenliebe und andere Verhaltensweisen nähergebracht hat.`,
   themen: [
+    "# Begegnungen",
     "nathanael",
+    "frau-am-brunnen",
+    "sturmstillung",
+    "maria-und-marta",
+    "bartimaeus",
+    "zachaeus",
+    "thomas",
+    "# Gleichnisse",
+    "reicher-kornbauer",
   ],
 });
 
 Inhalt.kapitel({
-  id: "gleichnisse",
-  farbe: "#3AA932",
-  kurz: "Gleichnisse",
-  titel: "Gleichnisse von Jesus",
-  einleitung: `In diesem Kapitel gehe ich auf verschiedene Gleichnisse ein, die Jesus seinen Jüngern damals zum besseren Verständnis der Nächstenliebe und anderer Verhaltensweisen vorgestellt hat.`,
+  id: "schrift",
+  farbe: "#E22086",
+  kurz: "Bibel",
+  titel: "Geschichten aus der Bibel",
+  einleitung: `Geschichten aus der Bibel, etwa von Josef, Mose oder David, und was man aus ihnen für den eigenen Glauben lernen kann. Dazu Wissenswertes rund um die Bibel selbst.`,
   themen: [
-    "reicher-kornbauer",
+    "# Altes Testament",
+    "josef",
+    "mose-dornbusch",
+    "david-goliat",
+    "daniel-loewengrube",
+    "# Rund um die Bibel",
+    "reihenfolge",
   ],
 });
 
@@ -76,13 +95,3 @@ Inhalt.kapitel({
   ],
 });
 
-Inhalt.kapitel({
-  id: "buecher",
-  farbe: "#E22086",
-  kurz: "Bücher",
-  titel: "Die Reihenfolge der Bücher in der Luther-Bibel",
-  einleitung: ``,
-  themen: [
-    "reihenfolge",
-  ],
-});

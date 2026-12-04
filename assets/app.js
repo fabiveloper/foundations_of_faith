@@ -41,13 +41,17 @@
     aktuelleBibel = daten.bibeln.find((b) => b.id === gemerkt) || daten.bibeln[0] || null;
     for (const k of daten.kapitel) {
       aktuellesKapitel = k;
+      let gruppe = "";
       for (const name of k.themen || []) {
+        // "# Heading" starts a group of topics within the chapter
+        if (name.startsWith("# ")) { gruppe = name.slice(2).trim(); continue; }
         k._ladeDatei = name;
         const vorher = k.themenObjekte.length;
         const gefunden = await ladeSkript(`inhalte/${k.id}/${name}.js`);
         if (!gefunden || k.themenObjekte.length === vorher) {
           k.themenObjekte.push({ titel: name, text: "", status: "in Arbeit", _datei: name, _fehlt: true });
         }
+        k.themenObjekte[k.themenObjekte.length - 1]._gruppe = gruppe;
       }
     }
     aktuellesKapitel = null;
@@ -185,7 +189,11 @@
     switch (b.typ) {
       case "absatz": return `<p class="absatz">${textZeile(b.text)}</p>`;
       case "kern": return `<aside class="kern"><p class="label">Kernaussage</p><p>${textZeile(b.text)}</p></aside>`;
-      case "bibel": return `<figure class="bibel" data-stelle="${esc(b.stelle)}">${bibelInnen(b)}</figure>`;
+      case "bibel": {
+        const verse = b.verse.length ? b.verse : (b.buch ? versFuer(b.buch, b.kap, b.bereich) : null) || [];
+        const lang = verse.reduce((n, v) => n + v.text.length, 0) > 280;
+        return `<figure class="bibel${lang ? " lang" : ""}" data-stelle="${esc(b.stelle)}">${bibelInnen(b)}</figure>`;
+      }
       case "geschichte":
         if (gedicht) {
           const strophen = [];
@@ -219,6 +227,7 @@
     return `
       <div class="bibel-kopf"><figcaption>${esc(b.stelle)}</figcaption>${eigen ? "" : wechsler()}</div>
       ${text}
+      <button type="button" class="bibel-mehr" data-aktion="bibel-auf">Ganze Stelle lesen</button>
       ${!eigen && aktuelleBibel ? `<p class="bibel-quelle">${esc(aktuelleBibel.quelle || aktuelleBibel.name)}</p>` : ""}`;
   }
 
@@ -236,12 +245,25 @@
     return b.text;
   }
 
+  // Plain text for summaries (no clickable references inside buttons)
+  const schlicht = (s) => esc(String(s || "").replace(/\*\*(.+?)\*\*/g, "$1").replace(/\*(.+?)\*/g, "$1"));
+
+  function karte(t) {
+    const n = t.inhalt.abschnitte.length;
+    const unter = t.frage ? frageText(t) : esc(anriss(t));
+    return `
+      <a class="karte" href="${themaLink(t)}" style="--kapitel:${esc(t.kapitel.farbe || "var(--blau)")}">
+        <span class="karte-titel">${esc(t.titel)}${abzeichen(t)}</span>
+        ${unter ? `<span class="karte-text">${unter}</span>` : ""}
+        ${!t.inArbeit && n > 1 ? `<span class="mehr">${n} Antworten ${ICON.pfeil}</span>` : ""}
+      </a>`;
+  }
+
   /* ---------- 5. Seiten ---------- */
+  const VORSCHAU = 6; // topics per chapter on the start page (phones show 3)
+
   function seiteStart() {
-    const [erstes, ...rest] = daten.kapitel;
     const tag = Math.floor(Date.now() / 86400000);
-    const raster = rest.filter((k) => k.themenListe.length >= 3);
-    const kompakt = rest.filter((k) => k.themenListe.length < 3);
     return `
       <div class="seite">
         <section class="einband">
@@ -259,39 +281,17 @@
           </div></div>
         </section>
 
-        ${erstes ? `
-        <section class="bereich"><div class="breit">
-          ${marke(erstes, erstes.titel)}
-          <div class="raster raster-2">
-            ${erstes.themenListe.map((t) => `
-              <a class="frage-eintrag" href="${themaLink(t)}">
-                <span class="oben">${esc(t.titel)}${abzeichen(t)}</span>
-                <span class="frage-text">${frageText(t) || esc(t.titel)}</span>
-                ${!t.inArbeit && t.inhalt.abschnitte.length > 1 ? `<span class="mehr">${t.inhalt.abschnitte.length} Antworten ${ICON.pfeil}</span>` : ""}
-              </a>`).join("")}
+        ${daten.kapitel.map((k, i) => `
+        <section class="bereich${i % 2 ? " getoent" : ""}"><div class="breit">
+          <div class="bereich-kopf">
+            <div>
+              ${marke(k, k.kurz || k.titel)}
+              <h2>${esc(k.titel)}</h2>
+            </div>
+            ${k.themenListe.length > 1 ? `<a class="alle" href="#/k/${k.id}">Alle ${k.themenListe.length} Themen ${ICON.pfeil}</a>` : ""}
           </div>
-        </div></section>` : ""}
-
-        ${raster.map((k) => `
-        <section class="bereich getoent"><div class="breit">
-          ${marke(k, k.titel)}
-          <div class="raster raster-3">
-            ${k.themenListe.map((t) => `
-              <a class="anriss" href="${themaLink(t)}">
-                <span class="anriss-titel">${esc(t.titel)}${abzeichen(t)}</span>
-                <span class="anriss-text">${esc(anriss(t))}</span>
-              </a>`).join("")}
-          </div>
+          <div class="karten">${k.themenListe.slice(0, VORSCHAU).map(karte).join("")}</div>
         </div></section>`).join("")}
-
-        ${kompakt.length ? `
-        <section class="bereich"><div class="breit spalten-3">
-          ${kompakt.map((k) => `
-            <div class="liste">
-              ${marke(k, k.kurz)}
-              ${k.themenListe.map((t) => `<a class="liste-eintrag" href="${themaLink(t)}">${esc(t.titel)}${abzeichen(t)}</a>`).join("")}
-            </div>`).join("")}
-        </div></section>` : ""}
       </div>`;
   }
 
@@ -306,6 +306,16 @@
       </div>`;
   }
 
+  function gruppen(liste) {
+    const erg = [];
+    for (const t of liste) {
+      const g = t._gruppe || "";
+      if (!erg.length || erg[erg.length - 1].titel !== g) erg.push({ titel: g, themen: [] });
+      erg[erg.length - 1].themen.push(t);
+    }
+    return erg;
+  }
+
   function seiteKapitel(k) {
     const einl = zerlege(k.einleitung || "");
     return `
@@ -313,24 +323,20 @@
         ${marke(k, "Kapitel")}
         <h1>${esc(k.titel)}</h1>
         ${einl.einleitung.length ? `<div class="fluss einleitung">${einl.einleitung.map((b) => block(b)).join("")}</div>` : ""}
-        <div class="abschnitte">
-          ${k.themenListe.map((t) => `
-            <a class="frage-eintrag" href="${themaLink(t)}">
-              <span class="anriss-titel" style="font-size:2rem">${esc(t.titel)}${abzeichen(t)}</span>
-              ${t.frage ? `<span class="frage-text" style="font-size:1.3rem;color:var(--gedaempft)">${frageText(t)}</span>` : ""}
-            </a>`).join("")}
-        </div>
+        ${gruppen(k.themenListe).map((g) => `
+          ${g.titel ? `<h2 class="gruppe-titel">${esc(g.titel)}</h2>` : ""}
+          <div class="karten">${g.themen.map(karte).join("")}</div>`).join("")}
       </div></div>`;
   }
 
-  function seiteThema(t, modus) {
+  function seiteThema(t) {
     const i = alleThemen.indexOf(t);
     const vor = alleThemen[i - 1], nach = alleThemen[i + 1];
     const { einleitung, abschnitte } = t.inhalt;
-    const kernAbschnitte = abschnitte.filter((a) => a.bloecke.some((b) => b.typ === "kern"));
-    const kannKurz = kernAbschnitte.length > 1;
-    const kurz = modus === "kern" && kannKurz;
     const gedicht = t.darstellung === "gedicht";
+    const kernVon = (a) => a.bloecke.find((b) => b.typ === "kern");
+    const akkordeon = abschnitte.length > 1;
+    const mitKern = abschnitte.filter(kernVon).length;
     return `
       <article class="seite artikel"><div class="spalte">
         <div class="band-halter" aria-hidden="true"><div class="band"></div></div>
@@ -339,24 +345,31 @@
         ${t.inArbeit && !t.entwurf ? `<p style="margin:1rem 0 0"><span class="abzeichen">in Arbeit</span></p>` : ""}
         ${t.frage ? `<p class="leitfrage">${frageText(t)}</p>` : ""}
         ${t.entwurf ? `<div class="leer"><strong>Noch in Arbeit</strong><span>Hier fehlen noch Gedanken und Bibelstellen.</span></div>` : `
-          ${kannKurz ? `
-          <div class="inhalt-kasten">
-            <div class="zeile">
-              <p class="label">${abschnitte.length} Antworten</p>
-              <div class="umschalter" role="group" aria-label="Darstellung">
-                <button type="button" data-modus="voll" aria-pressed="${!kurz}">Ganzer Text</button>
-                <button type="button" data-modus="kern" aria-pressed="${kurz}">Nur Kernaussagen</button>
-              </div>
-            </div>
-            <ol class="sprungliste">${abschnitte.map((a) => `<li><button type="button" data-sprung="${a.id}">${esc(a.titel)}</button></li>`).join("")}</ol>
-          </div>` : ""}
-          ${einleitung.length && !kurz ? `<div class="fluss einleitung">${einleitung.map((b) => block(b, gedicht)).join("")}</div>` : ""}
-          <div class="abschnitte${kurz ? " kurz" : ""}">
-            ${abschnitte.map((a) => kurz
-              ? `<section class="abschnitt" id="${a.id}"><h2>${esc(a.titel)}</h2>${a.bloecke.filter((b) => b.typ === "kern").map((b) => block(b)).join("")}</section>`
-              : `<section class="abschnitt" id="${a.id}"><h2>${esc(a.titel)}</h2>${a.bloecke.map((b) => block(b, gedicht)).join("")}</section>`
-            ).join("")}
-          </div>`}
+          ${akkordeon && mitKern >= 2 ? `
+          <section class="kurz-gesagt">
+            <p class="label">Kurz gesagt</p>
+            <ol>${abschnitte.map((a, n) => kernVon(a) ? `
+              <li><button type="button" data-sprung="${a.id}">
+                <span class="nr">${n + 1}</span>
+                <span><span class="kg-titel">${esc(a.titel)}</span><span class="kg-text">${schlicht(kernVon(a).text)}</span></span>
+              </button></li>` : "").join("")}</ol>
+          </section>` : ""}
+          ${einleitung.length ? `<div class="fluss einleitung">${einleitung.map((b) => block(b, gedicht)).join("")}</div>` : ""}
+          ${akkordeon ? `
+          <div class="antworten-kopf">
+            <p class="label">${abschnitte.length} Antworten</p>
+            <button type="button" class="knopf-klein" data-aktion="alle-auf">Alle aufklappen</button>
+          </div>
+          <div class="antworten">
+            ${abschnitte.map((a, n) => `
+            <details class="antwort" id="${a.id}">
+              <summary><span class="nr">${n + 1}</span><h2>${esc(a.titel)}</h2><span class="auf" aria-hidden="true"></span></summary>
+              <div class="antwort-inhalt">${a.bloecke.map((b) => block(b, gedicht)).join("")}</div>
+            </details>`).join("")}
+          </div>` : `
+          <div class="abschnitte">
+            ${abschnitte.map((a) => `<section class="abschnitt" id="${a.id}"><h2>${esc(a.titel)}</h2>${a.bloecke.map((b) => block(b, gedicht)).join("")}</section>`).join("")}
+          </div>`}`}
         <nav class="blaettern" aria-label="Weiterblättern">
           ${vor ? `<a href="${themaLink(vor)}"><span class="richtung">${ICON.zurueck} Zurück</span><span class="ziel">${esc(vor.titel)}</span></a>` : ""}
           ${nach ? `<a class="weiter" href="${themaLink(nach)}"><span class="richtung">Weiter ${ICON.vor}</span><span class="ziel">${esc(nach.titel)}</span></a>` : ""}
@@ -409,7 +422,6 @@
   }
 
   /* ---------- 7. Navigation ---------- */
-  let modus = "voll";
   function route() {
     const teile = location.hash.replace(/^#\/?/, "").split("/");
     if (teile[0] === "t") {
@@ -428,7 +440,7 @@
     const r = route();
     const main = document.getElementById("inhalt");
     main.innerHTML =
-      r.art === "thema" ? seiteThema(r.t, modus) :
+      r.art === "thema" ? seiteThema(r.t) :
       r.art === "kapitel" ? seiteKapitel(r.k) :
       r.art === "vorwort" ? seiteVorwort() : seiteStart();
     register(r.art === "thema" ? r.t.kapitel.id : r.art === "kapitel" ? r.k.id : null);
@@ -541,7 +553,7 @@
           ${daten.vorwort ? `<a class="eintrag" href="#/vorwort">Vorwort</a>` : ""}
           ${daten.kapitel.map((k) => `
             <div class="gruppe">${marke(k, k.kurz || k.titel)}
-              ${k.themenListe.map((t) => `<a class="eintrag${r.t === t ? " aktiv" : ""}" href="${themaLink(t)}">${esc(t.titel)}</a>`).join("")}
+              ${gruppen(k.themenListe).map((g) => `${g.titel ? `<p class="untergruppe">${esc(g.titel)}</p>` : ""}${g.themen.map((t) => `<a class="eintrag${r.t === t ? " aktiv" : ""}" href="${themaLink(t)}">${esc(t.titel)}</a>`).join("")}`).join("")}
             </div>`).join("")}
         </nav>
       </div>`;
@@ -578,17 +590,32 @@
         box.innerHTML = gedankeHtml(i);
         return;
       }
-      const m = e.target.closest("[data-modus]");
-      if (m) { modus = m.dataset.modus; zeichne(false); return; }
+      if (aktion === "bibel-auf") { e.target.closest(".bibel")?.classList.add("offen"); return; }
+      if (aktion === "alle-auf") {
+        const alle = [...document.querySelectorAll("details.antwort")];
+        const auf = alle.some((d) => !d.open);
+        alle.forEach((d) => { d.open = auf; });
+        return;
+      }
       const sprung = e.target.closest("[data-sprung]");
-      if (sprung) { document.getElementById(sprung.dataset.sprung)?.scrollIntoView({ behavior: "smooth", block: "start" }); }
+      if (sprung) {
+        const ziel = document.getElementById(sprung.dataset.sprung);
+        if (ziel?.tagName === "DETAILS") ziel.open = true;
+        ziel?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
     });
     document.addEventListener("keydown", (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); if (!document.querySelector(".suche")) suche(); }
       if (e.key === "Escape") schliesseBlase();
       if ((e.key === "Enter" || e.key === " ") && e.target.classList?.contains("stelle")) { e.preventDefault(); e.target.click(); }
     });
-    window.addEventListener("hashchange", () => { modus = "voll"; zeichne(); });
+    window.addEventListener("hashchange", () => zeichne());
+    document.addEventListener("toggle", (e) => {
+      if (!e.target.matches?.("details.antwort")) return;
+      const knopf = document.querySelector('[data-aktion="alle-auf"]');
+      if (knopf) knopf.textContent = [...document.querySelectorAll("details.antwort")].every((d) => d.open) ? "Alle zuklappen" : "Alle aufklappen";
+      band();
+    }, true);
     window.addEventListener("scroll", band, { passive: true });
     window.addEventListener("resize", () => { band(); schliesseBlase(); });
     zeichne(false);
