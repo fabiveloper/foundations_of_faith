@@ -389,12 +389,13 @@
       </div></article>`;
   }
 
-  /* ---------- 6. Rahmen: Kopf, Register, Fuß ---------- */
+  /* ---------- 6. Rahmen: Kopf mit Kapiteln, Fuß ---------- */
   function rahmen() {
     const dunkel = document.documentElement.classList.contains("dark");
     return `
       <header class="kopf">
         <a class="marke" href="#/">Fundamente des Glaubens</a>
+        <nav class="hauptnav" aria-label="Kapitel"></nav>
         <div class="kopf-aktionen">
           ${daten.vorwort ? `<a class="knopf-geist nur-breit" href="#/vorwort">Vorwort</a>` : ""}
           <button type="button" class="knopf-geist" data-aktion="suche" aria-label="Suchen">${ICON.suche}<span class="nur-breit">Suchen</span></button>
@@ -402,7 +403,6 @@
           <button type="button" class="knopf-geist nur-mobil" data-aktion="menue" aria-label="Inhalt">${ICON.menue}</button>
         </div>
       </header>
-      <nav class="register" aria-label="Kapitel"></nav>
       <main id="inhalt"></main>
       <footer class="fuss"><div class="breit">
         <p><strong>Private, persönliche Website</strong>Diese Seite ist ein rein privates Projekt. Sie ist kein Angebot einer Kirche, Gemeinde oder Glaubensgemeinschaft, steht mit keiner in Verbindung und wird von keiner verantwortet. Alle Inhalte geben ausschließlich meine persönliche Sicht wieder.</p>
@@ -414,11 +414,10 @@
       </div></footer>`;
   }
 
+  // Chapter links in the header (desktop). The active chapter is underlined in its colour.
   function register(aktivId) {
-    document.querySelector(".register").innerHTML = daten.kapitel.map((k) => `
-      <a class="reiter${k.id === aktivId ? " aktiv" : ""}" href="${kapitelLink(k)}" style="--kapitel:${esc(k.farbe || "var(--blau)")}"${k.id === aktivId ? ' aria-current="page"' : ""}>
-        <span class="kante" aria-hidden="true"></span><span>${esc(k.kurz || k.titel)}</span>
-      </a>`).join("");
+    document.querySelector(".hauptnav").innerHTML = daten.kapitel.map((k) => `
+      <a class="navpunkt${k.id === aktivId ? " aktiv" : ""}" href="${kapitelLink(k)}" style="--kapitel:${esc(k.farbe || "var(--blau)")}"${k.id === aktivId ? ' aria-current="page"' : ""}>${esc(k.kurz || k.titel)}</a>`).join("");
   }
 
   /* ---------- 7. Navigation ---------- */

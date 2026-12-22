@@ -63,7 +63,7 @@ In der `themen`-Liste eines Kapitels startet eine Zeile wie `"# Gleichnisse",` e
 
 ## Neues Kapitel
 
-In `inhalte/inhalt.js` einen `Inhalt.kapitel({ … })`-Block kopieren, neue `id` vergeben (nur Kleinbuchstaben und Bindestriche), Ordner `inhalte/<id>/` anlegen. `kurz` ist die Beschriftung im Register rechts, `farbe` der kleine Farbakzent.
+In `inhalte/inhalt.js` einen `Inhalt.kapitel({ … })`-Block kopieren, neue `id` vergeben (nur Kleinbuchstaben und Bindestriche), Ordner `inhalte/<id>/` anlegen. `kurz` ist die Beschriftung oben in der Kopfleiste, `farbe` der kleine Farbakzent.
 
 ## Veröffentlichen auf GitHub Pages
 

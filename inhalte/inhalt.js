@@ -15,7 +15,7 @@
 
   Neues Kapitel: einen Block "Inhalt.kapitel({ ... })" kopieren, eine neue "id" vergeben,
   einen Ordner inhalte/<id>/ anlegen und dort die Themen-Dateien ablegen.
-  "kurz" ist die Beschriftung im Register am rechten Rand, "farbe" der kleine Farbakzent.
+  "kurz" ist die Beschriftung oben in der Kopfleiste, "farbe" der kleine Farbakzent.
 */
 
 // Bibelübersetzungen: Dateien in inhalte/bibel/. Die erste ist die Standard-Übersetzung,

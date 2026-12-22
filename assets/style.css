@@ -82,26 +82,29 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .nur-mobil { display: none; }
 @media (max-width: 1023px) { .nur-mobil { display: inline-flex; } .nur-breit { display: none; } .kopf { padding: 0 1rem; } }
 
-/* ---------- Daumenregister ---------- */
-.register {
-  position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 30;
-  display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
+/* ---------- Kapitel in der Kopfleiste ---------- */
+.hauptnav { flex: 1; display: flex; justify-content: center; align-self: stretch; gap: 0.25rem; }
+.navpunkt {
+  position: relative; display: flex; align-items: center; padding: 0 1rem;
+  font-size: 15px; font-weight: 500; color: var(--gedaempft);
+  transition: color var(--dauer) var(--kurve);
 }
-.reiter {
-  position: relative; overflow: hidden;
-  display: flex; justify-content: center;
-  width: 40px; padding: 1rem 0;
-  border-radius: 12px 0 0 12px;
-  background: var(--flaeche); color: var(--text);
-  box-shadow: 0 1px 3px rgba(19, 38, 60, 0.15);
-  font-size: 14px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
-  transition: width var(--dauer) var(--kurve), background var(--dauer) var(--kurve);
+.navpunkt::after {
+  content: ""; position: absolute; left: 1rem; right: 1rem; bottom: -1px; height: 3px;
+  border-radius: 3px 3px 0 0; background: var(--kapitel);
+  transform: scaleX(0); transition: transform var(--dauer) var(--kurve);
 }
-.reiter span:last-child { writing-mode: vertical-rl; }
-.reiter .kante { position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--kapitel); }
-.reiter:hover { width: 48px; }
-.reiter.aktiv { width: 56px; background: var(--blau); color: var(--einband-label); }
-@media (max-width: 1023px) { .register { display: none; } }
+.navpunkt:hover { color: var(--text); }
+.navpunkt:hover::after { transform: scaleX(0.5); }
+.navpunkt.aktiv { color: var(--blau); }
+.navpunkt.aktiv::after { transform: scaleX(1); }
+@media (max-width: 1023px) { .hauptnav { display: none; } }
+/* Brand and actions take equal space, so the chapters sit exactly in the middle */
+@media (min-width: 1024px) {
+  .hauptnav { flex: none; }
+  .marke { flex: 1 1 0; white-space: nowrap; }
+  .kopf-aktionen { flex: 1 1 0; justify-content: flex-end; }
+}
 
 /* ---------- Allgemein ---------- */
 .breit { max-width: var(--breit); margin: 0 auto; padding: 0 3rem; }
