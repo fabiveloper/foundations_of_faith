@@ -20,8 +20,8 @@ inhalte/<kapitel>/    ein Ordner pro Kapitel, eine Datei pro Thema
 
 ## Neues Thema in 2 Schritten
 
-1. `inhalte/_vorlage.js` kopieren, z. B. nach `inhalte/fragen/vergebung.js`, und Text eintragen.
-2. In `inhalte/inhalt.js` beim Kapitel `fragen` den Namen `"vergebung",` in die Liste `themen` schreiben.
+1. `inhalte/_vorlage.js` kopieren, z. B. nach `inhalte/gnade/vergebung.js`, und Text eintragen.
+2. In `inhalte/inhalt.js` beim Kapitel `gnade` den Namen `"vergebung",` in die Liste `themen` schreiben.
 
 Seite neu laden, fertig. Die Reihenfolge in der Liste ist die Reihenfolge auf der Seite.
 
@@ -59,7 +59,13 @@ Optionale Felder pro Thema: `frage: "…"` (Leitfrage, ohne Anführungszeichen) 
 
 ## Themen gruppieren
 
-In der `themen`-Liste eines Kapitels startet eine Zeile wie `"# Gleichnisse",` eine Gruppe. Alle Themen darunter erscheinen auf der Kapitelseite und im Inhaltsmenü unter dieser Überschrift (Beispiel: Kapitel `jesus`). Wird eine Gruppe groß, kann sie später ein eigenes Kapitel werden.
+In der `themen`-Liste eines Kapitels startet eine Zeile wie `"# Gleichnisse",` eine Gruppe. Alle Themen darunter erscheinen auf der Kapitelseite und im Inhaltsmenü unter dieser Überschrift Wird eine Gruppe groß, kann sie später ein eigenes Kapitel werden.
+
+## Etikett und Sammlungen
+
+Mit `art: "Frage",` (oder `"Bibelgeschichte"`, `"Gleichnis"`, `"Bild aus dem Leben"`, `"Gedanke"`, `"Wissenswertes"`) bekommt ein Thema ein kleines Etikett auf seiner Karte.
+
+Eine Sammlung (`Inhalt.sammlung({ … })` in `inhalte/inhalt.js`) zeigt Themen aus mehreren Kapiteln in eigener Reihenfolge, z. B. `leben-jesu` als Zeitleiste. Ein Thema liegt immer in genau einem Kapitel-Ordner. Für die Sammlung nur zusätzlich den Dateinamen in deren `themen`-Liste schreiben, an die zeitlich passende Stelle. `"# Überschrift"` teilt die Zeitleiste in Abschnitte.
 
 ## Neues Kapitel
 

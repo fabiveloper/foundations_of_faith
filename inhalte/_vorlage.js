@@ -1,7 +1,7 @@
 /*
   VORLAGE FÜR EIN NEUES THEMA
   ===========================
-  1. Diese Datei kopieren, z. B. nach inhalte/fragen/mein-thema.js
+  1. Diese Datei kopieren, z. B. nach inhalte/leid/mein-thema.js
   2. In inhalte/inhalt.js beim passenden Kapitel "mein-thema" in die Liste "themen" eintragen.
   3. Seite neu laden.
 
@@ -26,6 +26,7 @@
 */
 Inhalt.thema({
   titel: "Titel des Themas",
+  art: "Frage",   // Etikett: Frage, Bibelgeschichte, Gleichnis, Bild aus dem Leben, Gedanke, Wissenswertes
   frage: "Welche Frage beantwortet dieses Thema?",
   status: "in Arbeit",
   text: `

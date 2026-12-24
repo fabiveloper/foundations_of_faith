@@ -461,3 +461,61 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .kern p:last-child { font-size: 1.2rem; }
   .blaettern { margin-top: 3rem; }
 }
+
+/* ---------- Etiketten, Sammlungen, Zeitleiste ---------- */
+.etikett { display: block; margin: 0 0 0.35rem; font-family: var(--sans); font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gedaempft); }
+.etikett-gross { margin: 0.75rem 0 0; font-size: 13px; }
+
+.nav-trenner { align-self: center; width: 1px; height: 22px; margin: 0 0.5rem; background: var(--rand); }
+
+.sammlung-band { background: color-mix(in srgb, var(--kapitel) 7%, var(--hintergrund)); }
+.zeitleiste-mini {
+  position: relative; display: flex; gap: 0; margin: 2.5rem 0 0; padding: 0 0 0.5rem; list-style: none;
+  overflow-x: auto; scrollbar-width: thin;
+}
+.zeitleiste-mini li { flex: 1 1 0; min-width: 5.5rem; position: relative; }
+.zeitleiste-mini li::before { content: ""; position: absolute; top: 6px; left: 0; right: 0; height: 2px; background: color-mix(in srgb, var(--kapitel) 45%, transparent); }
+.zeitleiste-mini li:first-child::before { left: 6px; }
+.zeitleiste-mini li:last-child::before { right: auto; width: 6px; }
+.zeitleiste-mini a { position: relative; display: flex; flex-direction: column; gap: 0.75rem; padding-right: 0.75rem; hyphens: auto; overflow-wrap: break-word; font-family: var(--serif); font-size: 0.95rem; line-height: 1.25; color: var(--blau); }
+.zeitleiste-mini a:hover { color: var(--orange-text); }
+.zeitleiste-mini .punkt { width: 14px; height: 14px; border-radius: 50%; background: var(--hintergrund); border: 3px solid var(--kapitel); }
+
+.zeitleiste { list-style: none; margin: 3rem 0 0; padding: 0 0 0 2rem; border-left: 2px solid color-mix(in srgb, var(--kapitel) 45%, transparent); display: flex; flex-direction: column; gap: 1rem; }
+.zl-phase { margin: 1.5rem 0 0; }
+.zl-phase:first-child { margin-top: 0; }
+.zl-phase span { font-size: 14px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--orange-text); }
+.zl-punkt { position: relative; }
+.zl-punkt::before { content: ""; position: absolute; left: calc(-2rem - 8px); top: 1.35rem; width: 14px; height: 14px; border-radius: 50%; background: var(--hintergrund); border: 3px solid var(--kapitel); }
+.zl-punkt a { display: flex; flex-direction: column; gap: 0.35rem; padding: 1rem 1.25rem; border-radius: 8px; background: var(--flaeche); transition: background var(--dauer); }
+.zl-punkt a:hover { background: color-mix(in srgb, var(--kapitel) 12%, var(--flaeche)); }
+.zl-punkt a:hover .karte-titel { color: var(--orange-text); }
+.zl-meta { font-family: var(--sans); font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gedaempft); }
+.zl-punkt .karte-text { font-size: 1.05rem; }
+
+.sammlung-navi { margin-top: 5rem; padding: 1.25rem 0; border-top: 1px solid var(--rand); border-bottom: 1px solid var(--rand); display: flex; flex-direction: column; gap: 0.75rem; }
+.sn-titel { font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--kapitel); }
+.sn-links { display: flex; justify-content: space-between; gap: 1rem; font-family: var(--serif); font-size: 1.1rem; }
+.sn-links a { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--blau); }
+.sn-links a:hover { color: var(--orange-text); }
+.sn-links svg { width: 16px; height: 16px; flex: none; }
+.sammlung-navi + .blaettern { margin-top: 2rem; }
+@media (max-width: 767px) {
+  .zeitleiste { padding-left: 1.25rem; }
+  .zl-punkt::before { left: calc(-1.25rem - 8px); }
+  .sn-links { flex-direction: column; }
+  .sn-links .weiter { align-self: flex-end; text-align: right; }
+}
+
+/* Medium screens: five header entries need a bit less space */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .navpunkt { padding: 0 0.6rem; font-size: 14px; }
+  .navpunkt::after { left: 0.6rem; right: 0.6rem; }
+  .kopf-aktionen .nur-breit { display: none; }
+  .marke { font-size: 1.15rem; }
+}
+
+.blaettern-titel { margin: 5rem 0 0; font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gedaempft); }
+.blaettern-titel + .blaettern { margin-top: 1rem; }
+.sammlung-navi + .blaettern-titel { margin-top: 2.5rem; }
+@media (max-width: 767px) { .zeitleiste-mini li { flex: 0 0 8.5rem; } }

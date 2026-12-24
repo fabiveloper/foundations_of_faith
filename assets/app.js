@@ -7,12 +7,14 @@
   "use strict";
 
   /* ---------- 1. Inhalte einsammeln ---------- */
-  const daten = { kapitel: [], vorwort: "", bibelListe: [], bibeln: [] };
+  const daten = { kapitel: [], sammlungen: [], vorwort: "", bibelListe: [], bibeln: [] };
   let aktuellesKapitel = null;
   let aktuelleBibel = null;
 
   window.Inhalt = {
     kapitel(k) { daten.kapitel.push({ ...k, themenObjekte: [] }); },
+    // A collection shows topics from several chapters in its own order (e.g. the life of Jesus)
+    sammlung(s) { daten.sammlungen.push({ ...s }); },
     thema(t) {
       if (!aktuellesKapitel) return;
       aktuellesKapitel.themenObjekte.push({ ...t, _datei: aktuellesKapitel._ladeDatei });
@@ -139,6 +141,16 @@
       });
     }
     alleThemen = daten.kapitel.flatMap((k) => k.themenListe);
+    for (const s of daten.sammlungen) {
+      s.themenListe = [];
+      let gruppe = "";
+      for (const name of s.themen || []) {
+        if (name.startsWith("# ")) { gruppe = name.slice(2).trim(); continue; }
+        const t = alleThemen.find((x) => x.slug === name);
+        if (!t) { console.warn(`Sammlung "${s.id}": Thema "${name}" nicht gefunden`); continue; }
+        s.themenListe.push({ t, gruppe });
+      }
+    }
     kerne = alleThemen.flatMap((t) =>
       t.inhalt.abschnitte.flatMap((a) => a.bloecke.filter((b) => b.typ === "kern" && b.text.length < 220).map((b) => ({ text: b.text, thema: t })))
     );
@@ -253,6 +265,7 @@
     const unter = t.frage ? frageText(t) : esc(anriss(t));
     return `
       <a class="karte" href="${themaLink(t)}" style="--kapitel:${esc(t.kapitel.farbe || "var(--blau)")}">
+        ${t.art ? `<span class="etikett">${esc(t.art)}</span>` : ""}
         <span class="karte-titel">${esc(t.titel)}${abzeichen(t)}</span>
         ${unter ? `<span class="karte-text">${unter}</span>` : ""}
         ${!t.inArbeit && n > 1 ? `<span class="mehr">${n} Antworten ${ICON.pfeil}</span>` : ""}
@@ -292,6 +305,19 @@
           </div>
           <div class="karten">${k.themenListe.slice(0, VORSCHAU).map(karte).join("")}</div>
         </div></section>`).join("")}
+
+        ${daten.sammlungen.filter((s) => s.themenListe.length).map((s) => `
+        <section class="bereich sammlung-band" style="--kapitel:${esc(s.farbe || "var(--blau)")}"><div class="breit">
+          <div class="bereich-kopf">
+            <div>
+              ${marke(s, "Sammlung")}
+              <h2>${esc(s.titel)}</h2>
+            </div>
+            <a class="alle" href="#/s/${s.id}">Ganze Zeitleiste ${ICON.pfeil}</a>
+          </div>
+          <ol class="zeitleiste-mini">${s.themenListe.map(({ t }) => `
+            <li><a href="${themaLink(t)}"><span class="punkt" aria-hidden="true"></span><span>${esc(t.titel)}</span></a></li>`).join("")}</ol>
+        </div></section>`).join("")}
       </div>`;
   }
 
@@ -329,6 +355,47 @@
       </div></div>`;
   }
 
+  function seiteSammlung(s) {
+    const einl = zerlege(s.einleitung || "");
+    let gruppe = null;
+    return `
+      <div class="seite artikel"><div class="spalte">
+        ${marke(s, "Sammlung")}
+        <h1>${esc(s.titel)}</h1>
+        ${einl.einleitung.length ? `<div class="fluss einleitung">${einl.einleitung.map((b) => block(b)).join("")}</div>` : ""}
+        <ol class="zeitleiste" style="--kapitel:${esc(s.farbe || "var(--blau)")}">
+          ${s.themenListe.map(({ t, gruppe: g }) => {
+            const kopf = g && g !== gruppe ? `<li class="zl-phase"><span>${esc(g)}</span></li>` : "";
+            gruppe = g;
+            const unter = t.frage ? frageText(t) : esc(anriss(t));
+            return `${kopf}
+            <li class="zl-punkt"><a href="${themaLink(t)}">
+              <span class="zl-meta">${t.art ? `${esc(t.art)} · ` : ""}${esc(t.kapitel.kurz || t.kapitel.titel)}</span>
+              <span class="karte-titel">${esc(t.titel)}${abzeichen(t)}</span>
+              ${unter ? `<span class="karte-text">${unter}</span>` : ""}
+            </a></li>`;
+          }).join("")}
+        </ol>
+      </div></div>`;
+  }
+
+  // Neighbours of a topic inside every collection it belongs to
+  function sammlungsNavi(t) {
+    return daten.sammlungen.map((s) => {
+      const i = s.themenListe.findIndex((x) => x.t === t);
+      if (i < 0) return "";
+      const vor = s.themenListe[i - 1], nach = s.themenListe[i + 1];
+      return `
+        <nav class="sammlung-navi" aria-label="${esc(s.titel)}" style="--kapitel:${esc(s.farbe || "var(--blau)")}">
+          <a class="sn-titel" href="#/s/${s.id}">${esc(s.titel)} · ${i + 1} von ${s.themenListe.length}</a>
+          <div class="sn-links">
+            ${vor ? `<a href="${themaLink(vor.t)}">${ICON.zurueck} ${esc(vor.t.titel)}</a>` : "<span></span>"}
+            ${nach ? `<a class="weiter" href="${themaLink(nach.t)}">${esc(nach.t.titel)} ${ICON.vor}</a>` : ""}
+          </div>
+        </nav>`;
+    }).join("");
+  }
+
   function seiteThema(t) {
     const i = alleThemen.indexOf(t);
     const vor = alleThemen[i - 1], nach = alleThemen[i + 1];
@@ -343,6 +410,7 @@
         <a href="${kapitelLink(t.kapitel)}">${marke(t.kapitel, t.kapitel.kurz)}</a>
         <h1>${esc(t.titel)}</h1>
         ${t.inArbeit && !t.entwurf ? `<p style="margin:1rem 0 0"><span class="abzeichen">in Arbeit</span></p>` : ""}
+        ${t.art ? `<p class="etikett etikett-gross">${esc(t.art)}</p>` : ""}
         ${t.frage ? `<p class="leitfrage">${frageText(t)}</p>` : ""}
         ${t.entwurf ? `<div class="leer"><strong>Noch in Arbeit</strong><span>Hier fehlen noch Gedanken und Bibelstellen.</span></div>` : `
           ${akkordeon && mitKern >= 2 ? `
@@ -370,6 +438,8 @@
           <div class="abschnitte">
             ${abschnitte.map((a) => `<section class="abschnitt" id="${a.id}"><h2>${esc(a.titel)}</h2>${a.bloecke.map((b) => block(b, gedicht)).join("")}</section>`).join("")}
           </div>`}`}
+        ${sammlungsNavi(t)}
+        <p class="blaettern-titel">Weiterblättern</p>
         <nav class="blaettern" aria-label="Weiterblättern">
           ${vor ? `<a href="${themaLink(vor)}"><span class="richtung">${ICON.zurueck} Zurück</span><span class="ziel">${esc(vor.titel)}</span></a>` : ""}
           ${nach ? `<a class="weiter" href="${themaLink(nach)}"><span class="richtung">Weiter ${ICON.vor}</span><span class="ziel">${esc(nach.titel)}</span></a>` : ""}
@@ -416,8 +486,13 @@
 
   // Chapter links in the header (desktop). The active chapter is underlined in its colour.
   function register(aktivId) {
-    document.querySelector(".hauptnav").innerHTML = daten.kapitel.map((k) => `
-      <a class="navpunkt${k.id === aktivId ? " aktiv" : ""}" href="${kapitelLink(k)}" style="--kapitel:${esc(k.farbe || "var(--blau)")}"${k.id === aktivId ? ' aria-current="page"' : ""}>${esc(k.kurz || k.titel)}</a>`).join("");
+    const punkt = (id, href, farbe, text, extra = "") => `
+      <a class="navpunkt${extra}${id === aktivId ? " aktiv" : ""}" href="${href}" style="--kapitel:${esc(farbe || "var(--blau)")}"${id === aktivId ? ' aria-current="page"' : ""}>${esc(text)}</a>`;
+    const sammlungen = daten.sammlungen.filter((s) => s.themenListe.length);
+    document.querySelector(".hauptnav").innerHTML =
+      daten.kapitel.map((k) => punkt(k.id, kapitelLink(k), k.farbe, k.kurz || k.titel)).join("") +
+      (sammlungen.length ? `<span class="nav-trenner" aria-hidden="true"></span>` : "") +
+      sammlungen.map((s) => punkt("s:" + s.id, `#/s/${s.id}`, s.farbe, s.kurz || s.titel, " sammlung")).join("");
   }
 
   /* ---------- 7. Navigation ---------- */
@@ -431,6 +506,10 @@
       const k = daten.kapitel.find((x) => x.id === teile[1]);
       if (k) return { art: "kapitel", k };
     }
+    if (teile[0] === "s") {
+      const s = daten.sammlungen.find((x) => x.id === teile[1]);
+      if (s) return { art: "sammlung", s };
+    }
     if (teile[0] === "vorwort") return { art: "vorwort" };
     return { art: "start" };
   }
@@ -441,9 +520,10 @@
     main.innerHTML =
       r.art === "thema" ? seiteThema(r.t) :
       r.art === "kapitel" ? seiteKapitel(r.k) :
+      r.art === "sammlung" ? seiteSammlung(r.s) :
       r.art === "vorwort" ? seiteVorwort() : seiteStart();
-    register(r.art === "thema" ? r.t.kapitel.id : r.art === "kapitel" ? r.k.id : null);
-    document.title = r.art === "thema" ? `${r.t.titel} · Fundamente des Glaubens` : "Fundamente des Glaubens";
+    register(r.art === "thema" ? r.t.kapitel.id : r.art === "kapitel" ? r.k.id : r.art === "sammlung" ? "s:" + r.s.id : null);
+    document.title = r.art === "thema" ? `${r.t.titel} · Fundamente des Glaubens` : r.art === "sammlung" ? `${r.s.titel} · Fundamente des Glaubens` : "Fundamente des Glaubens";
     schliesseBlase();
     if (scrollen) window.scrollTo(0, 0);
     band();
@@ -550,6 +630,8 @@
         <h2>Inhalt</h2>
         <nav>
           ${daten.vorwort ? `<a class="eintrag" href="#/vorwort">Vorwort</a>` : ""}
+          ${daten.sammlungen.filter((s) => s.themenListe.length).map((s) => `
+            <div class="gruppe">${marke(s, "Sammlung")}<a class="eintrag" href="#/s/${s.id}">${esc(s.titel)} (Zeitleiste)</a></div>`).join("")}
           ${daten.kapitel.map((k) => `
             <div class="gruppe">${marke(k, k.kurz || k.titel)}
               ${gruppen(k.themenListe).map((g) => `${g.titel ? `<p class="untergruppe">${esc(g.titel)}</p>` : ""}${g.themen.map((t) => `<a class="eintrag${r.t === t ? " aktiv" : ""}" href="${themaLink(t)}">${esc(t.titel)}</a>`).join("")}`).join("")}
